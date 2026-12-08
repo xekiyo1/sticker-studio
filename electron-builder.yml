@@ -1,0 +1,19 @@
+﻿appId: com.xekiyo1.stickerstudio
+productName: Sticker Studio
+asar: true
+directories:
+  output: release
+files:
+  - desktop/**/*
+  - dist/**/*
+  - sender.js
+  - metadata.js
+  - package.json
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: Sticker-Studio-${version}-Windows-x64.${ext}
+  signAndEditExecutable: false
+npmRebuild: false

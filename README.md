@@ -30,6 +30,14 @@ En la sección de diseño, elige una duración de 1 a 10 segundos y pulsa «Impo
 
 La sesión de la interfaz se guarda localmente en el directorio de datos de Electron, separado de la sesión del CLI. Los archivos seleccionados no se suben hasta que solicitas el envío. Baileys no es una API oficial de WhatsApp; la compatibilidad puede cambiar.
 
+## Ejecutable de Windows (64 bits)
+
+Ejecuta npm run dist:win para generar un archivo portable Sticker-Studio-<versión>-Windows-x64.exe en release/. Puedes copiar ese archivo a otro PC con Windows x64 y abrirlo sin instalar Node.js.
+
+Para convertir MP4, instala FFmpeg en el PC de destino (winget install Gyan.FFmpeg) y vuelve a abrir Sticker Studio. FFmpeg es una dependencia externa y no está incluida en el ejecutable. Si ya tienes archivos WebP y OGG, puedes seleccionarlos sin instalar FFmpeg.
+
+El ejecutable no está firmado digitalmente; Windows puede mostrar una advertencia de SmartScreen. Verifica siempre el origen antes de abrirlo. La sesión de WhatsApp y los archivos privados no se incluyen en la distribución.
+
 ## Desarrollo
 
 - npm start: compila React y abre Electron.

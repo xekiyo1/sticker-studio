@@ -1,0 +1,29 @@
+
+# Dependencias
+node_modules/
+
+# Credenciales de WhatsApp
+auth/
+
+# Capturas privadas
+captures/
+
+# Archivos multimedia locales
+media/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Compilaciones de Electron
+dist/
+out/
+release/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

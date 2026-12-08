@@ -1,10 +1,13 @@
 {
   "name": "stickers",
   "version": "1.0.0",
-  "description": "",
+  "description": "Sticker Studio: stickers de WhatsApp con audio",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "cli": "node index.js",
+    "build": "vite build",
+    "start": "npm run build && electron desktop/main.js"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +17,13 @@
     "@whiskeysockets/baileys": "^7.1.1",
     "node-webpmux": "^3.2.1",
     "pino": "^10.4.0",
-    "qrcode-terminal": "^0.12.0"
+    "qrcode-terminal": "^0.12.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "vite": "^6.3.0",
+    "@vitejs/plugin-react": "^4.4.0"
   }
 }

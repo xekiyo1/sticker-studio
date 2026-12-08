@@ -7,6 +7,7 @@ import { createWhatsApp } from './whatsapp.js';
 import { sendAudioSticker } from '../sender.js';
 import { validateMedia } from './validation.js';
 import { convertMp4 } from './converter.js';
+import { createFFmpegManager } from './ffmpeg.js';
 import { randomUUID } from 'node:crypto';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -14,6 +15,7 @@ let window;
 let whatsapp;
 let sending = false;
 let converting = false;
+const ffmpeg = createFFmpegManager();
 const conversionDirs = new Set();
 function isConversionDir(directory) {
   const name = path.basename(directory);
@@ -47,6 +49,11 @@ function createWindow() {
 
 app.whenReady().then(() => {
   whatsapp = createWhatsApp(path.join(app.getPath('userData'), 'auth'), publish);
+  ipcMain.handle('ffmpeg:status', () => ffmpeg.status());
+  ipcMain.handle('ffmpeg:install', () => {
+    if (converting || sending) throw new Error('Hay otra operación en curso.');
+    return ffmpeg.install();
+  });
   ipcMain.handle('wa:state', () => whatsapp.state());
   ipcMain.handle('wa:connect', (_, phone) => whatsapp.connect(phone));
   ipcMain.handle('wa:disconnect', () => whatsapp.disconnect());
@@ -65,7 +72,7 @@ app.whenReady().then(() => {
     return { name: path.basename(file), size: bytes.length, data: bytes.toString('base64') };
   });
   ipcMain.handle('video:import', async (_, duration) => {
-    if (sending || converting) throw new Error('Hay una operación en curso.');
+    if (sending || converting || ffmpeg.isInstalling()) throw new Error('Hay una operación en curso.');
     converting = true;
     let directory;
     try {

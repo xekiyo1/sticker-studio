@@ -16,12 +16,15 @@ function App() {
   const [converting, setConverting] = useState(false);
   const [duration, setDuration] = useState(10);
   const [progress, setProgress] = useState('');
+  const [ffmpeg, setFFmpeg] = useState({ ready: false, checking: true, canInstall: false, detail: 'Comprobando FFmpeg…' });
+  const [ffmpegError, setFFmpegError] = useState('');
   const [notice, setNotice] = useState(null);
   useEffect(() => {
     if (!api) return;
     const unsubscribe = api.onState(setWa);
     api.state().then(setWa).catch(error => setNotice({ error: true, text: error.message }));
     const unsubscribeProgress = api.onConversionProgress(setProgress);
+    checkFFmpeg();
     return () => { unsubscribe(); unsubscribeProgress(); };
   }, []);
   async function action(fn) {
@@ -33,6 +36,26 @@ function App() {
     const file = await api.pick(type);
     if (file) set(file);
   });
+  async function checkFFmpeg(preserveError = false) {
+    if (!preserveError) setFFmpegError('');
+    setFFmpeg(previous => ({ ...previous, checking: true, installing: false }));
+    try {
+      setFFmpeg(await api.ffmpegStatus());
+    } catch (error) {
+      setFFmpeg({ ready: false, canInstall: false, detail: 'No se pudo comprobar FFmpeg.' });
+      setFFmpegError(error.message);
+    }
+  }
+  async function installFFmpeg() {
+    setFFmpegError('');
+    setFFmpeg(previous => ({ ...previous, installing: true, detail: 'Descargando e instalando FFmpeg con WinGet…' }));
+    try {
+      setFFmpeg(await api.installFFmpeg());
+    } catch (error) {
+      setFFmpegError(error.message);
+      await checkFFmpeg(true);
+    }
+  }
   async function importVideo() {
     setConverting(true);
     setProgress('Selecciona un MP4…');
@@ -67,8 +90,20 @@ function App() {
         <div className="card editor">
           <div className="sectionhead"><span className="step">01</span><div><h2>Diseña tu sticker</h2><p>Importa un video o elige tus archivos por separado.</p></div></div>
           <div className="video-import">
+            <div className={'ffmpeg-status ' + (ffmpeg.ready ? 'ffmpeg-ready' : '')}>
+              <span className="ffmpeg-dot" aria-hidden="true">{ffmpeg.ready ? '✓' : '○'}</span>
+              <div>
+                <strong>FFmpeg {ffmpeg.ready ? 'disponible' : ffmpeg.installing ? 'en instalación' : ffmpeg.checking ? 'en comprobación' : 'necesario'}</strong>
+                {!ffmpeg.ready && <p role="status">{ffmpeg.detail}</p>}
+                {ffmpegError && <p className="ffmpeg-error" role="alert">{ffmpegError}</p>}
+                {!ffmpeg.ready && !ffmpeg.checking && !ffmpeg.installing && <>
+                  {ffmpeg.canInstall && <><button className="secondary ffmpeg-action" disabled={locked} onClick={installFFmpeg}>Instalar FFmpeg</button><small className="hint">Descarga Gyan.FFmpeg mediante WinGet. Al continuar, aceptas los términos del paquete y de su fuente. Puede tardar unos minutos.</small></>}
+                  <button className="text-button" disabled={locked} onClick={() => checkFFmpeg()}>Volver a comprobar</button>
+                </>}
+              </div>
+            </div>
             <div className="video-options"><label htmlFor="duration">Duración máxima</label><select id="duration" value={duration} onChange={e => setDuration(Number(e.target.value))} disabled={locked}>{[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} s</option>)}</select></div>
-            <button className="primary import-button" disabled={locked} onClick={importVideo}><span>▣</span> {converting ? 'Convirtiendo video…' : 'Importar video MP4'}</button>
+            <button className="primary import-button" disabled={locked || !ffmpeg.ready || ffmpeg.checking || ffmpeg.installing} onClick={importVideo}><span>▣</span> {converting ? 'Convirtiendo video…' : 'Importar video MP4'}</button>
             <small className="hint">{converting ? progress : 'Se usan los primeros segundos del video. WebP animado (512 × 512) + OGG Opus.'}</small>
           </div>
           <div className="preview">{sticker ? <img src={'data:image/webp;base64,' + sticker.data} alt="Vista previa de tu sticker"/> : <div className="empty"><span>◇</span><strong>Tu sticker aquí</strong><small>WebP estático o animado</small></div>}</div>

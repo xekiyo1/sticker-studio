@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld('studio', {
   connect: phone => ipcRenderer.invoke('wa:connect', phone),
   disconnect: () => ipcRenderer.invoke('wa:disconnect'),
   pick: type => ipcRenderer.invoke('file:pick', type),
+  ffmpegStatus: () => ipcRenderer.invoke('ffmpeg:status'),
+  installFFmpeg: () => ipcRenderer.invoke('ffmpeg:install'),
   importVideo: duration => ipcRenderer.invoke('video:import', duration),
   onConversionProgress: callback => {
     const listener = (_, value) => callback(value);
